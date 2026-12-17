@@ -1,0 +1,656 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FloraSense AI | Plant Health Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'DM Sans',sans-serif;background:#f7f8f2;color:#263b2e}
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:20px 8%;background:white;flex-wrap:wrap;gap:15px}
+.logo{font-size:25px;font-weight:800;color:#315c40}
+.logo span{color:#91a77a}
+.nav-links{display:flex;gap:18px;flex-wrap:wrap}
+.nav-links a{color:#526457;text-decoration:none;font-weight:600;font-size:14px}
+.nav-links a:hover{color:#78966c}
+.nav-button,.primary-button{display:inline-block;background:#355e43;color:white;padding:13px 23px;border-radius:30px;text-decoration:none;border:0;cursor:pointer;font-weight:700;font-family:inherit;transition:.3s}
+.nav-button:hover,.primary-button:hover{background:#244832;transform:translateY(-2px)}
+.primary-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.hero{padding:85px 10%;min-height:600px;display:flex;align-items:center;justify-content:space-between;gap:45px;background:#eef2e7;flex-wrap:wrap}
+.hero-content{max-width:570px}
+.eyebrow{color:#78916b;font-size:12px;letter-spacing:2px;font-weight:800}
+h1,h2{font-family:'Playfair Display',serif}
+h1{font-size:clamp(42px,6vw,65px);line-height:1.15;margin:20px 0}
+h1 span{color:#78966c}
+.hero-content p{color:#647268;line-height:1.8}
+.hero-note{margin-top:25px;color:#688064;font-size:14px}
+.hero-visual{width:300px;height:300px;flex-shrink:0;border-radius:50%;background:#dce8d1;display:grid;place-items:center;font-size:140px;margin:auto;cursor:pointer;transition:transform .4s}
+.hero-visual:hover{transform:scale(1.04)}
+.leaf-icon{display:inline-block;transform-origin:bottom center}
+.hero-visual:hover .leaf-icon{animation:leafSway .8s ease-in-out}
+@keyframes leafSway{0%{transform:rotate(0)}25%{transform:rotate(-15deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-8deg)}100%{transform:rotate(0)}}
+.scanner-section,.plants-section,.history-section,.care-section,.disease-section,.growth-section,.reminder-section{padding:80px 8%;text-align:center}
+.section-heading{margin-bottom:35px}
+.section-heading h2{font-size:38px;margin:12px 0}
+.section-heading p{color:#788278;line-height:1.7}
+.scanner-card{max-width:650px;margin:auto;background:white;border-radius:22px;padding:40px;box-shadow:0 12px 40px #253b2d12}
+.upload-icon{font-size:48px}
+.upload-area h3{font-size:23px}
+.upload-area>p{color:#829083;font-size:14px}
+.upload-area label:not(.primary-button){display:block;text-align:left;margin:22px 0 9px;font-weight:700;font-size:14px}
+.plant-select{width:100%;padding:14px;border:1px solid #dce4d8;border-radius:11px;background:#fbfcf9;color:#344b39;font-family:inherit;font-size:14px;outline-color:#78966c}
+.upload-area .primary-button{margin-top:22px}
+.file-note{font-size:12px!important;color:#9a9f98!important}
+.preview-container{display:none;margin-top:25px;padding:20px;background:#f3f6ef;border-radius:15px}
+#imagePreview{max-width:100%;max-height:250px;border-radius:12px;object-fit:contain}
+#fileName{font-size:13px;color:#657568}
+#uploadMessage{margin-top:20px;font-weight:600;line-height:1.7}
+.result-card{display:none;margin-top:25px;padding:25px;text-align:left;border-radius:16px;background:#eef4e9;border:1px solid #d9e5d1}
+.result-card h3{color:#355e43;margin-top:8px}
+.result-card p{line-height:1.7;color:#526457}
+.result-label{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#80966e}
+.plant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px;max-width:850px;margin:auto}
+.plant-card{background:white;padding:30px 20px;border-radius:18px;box-shadow:0 8px 25px #253b2d0b;transition:.3s}
+.plant-card:hover{transform:translateY(-7px);box-shadow:0 14px 30px #253b2d18}
+.plant-emoji{font-size:45px}
+.plant-card p{color:#849084;font-size:14px}
+.care-section,.growth-section{background:#f0f4eb}
+.care-container{max-width:1000px;margin:auto}
+.care-selector,.disease-selector{max-width:450px;margin:0 auto 30px;text-align:left}
+.care-selector label,.disease-selector label{display:block;margin-bottom:10px;font-weight:700}
+.care-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;text-align:left}
+.care-card{background:white;padding:25px;border-radius:18px;box-shadow:0 6px 22px #253b2d0b;transition:.3s}
+.care-card:hover{transform:translateY(-5px)}
+.care-icon{font-size:32px}
+.care-card h3{color:#355e43;margin:12px 0 8px}
+.care-card p{color:#728071;font-size:14px;line-height:1.7;margin:0}
+.care-note,.disease-note,.reminder-note{margin:25px auto;padding:17px;background:#e2ebda;border-radius:13px;color:#526457;font-size:13px;line-height:1.7;text-align:left}
+.checklist-card{background:white;border-radius:20px;padding:28px;text-align:left;max-width:700px;margin:30px auto 0;box-shadow:0 8px 25px #253b2d0b}
+.checklist-card h3{color:#355e43;margin-top:0}
+.check-item{display:flex;align-items:center;gap:12px;padding:13px 5px;border-bottom:1px solid #edf0e9;color:#526457;font-size:14px}
+.check-item:last-child{border:0}
+.check-item input{accent-color:#355e43;width:17px;height:17px;cursor:pointer}
+.check-progress{height:9px;background:#e8eee3;border-radius:20px;margin:15px 0;overflow:hidden}
+.check-progress-bar{height:100%;width:0;background:#78966c;border-radius:20px;transition:.3s}
+.progress-text{font-size:13px;color:#78916b;font-weight:700}
+.disease-section,.reminder-section{background:#fff}
+.disease-container{max-width:1050px;margin:auto}
+.disease-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;text-align:left}
+.disease-card{background:#f6f8f2;border:1px solid #e3eadf;border-radius:18px;padding:25px;transition:.3s}
+.disease-card:hover{transform:translateY(-5px);box-shadow:0 12px 25px #253b2d12}
+.disease-card h3{color:#355e43;margin:10px 0 18px;font-size:20px}
+.disease-tag{display:inline-block;background:#e3edda;color:#58744f;padding:6px 11px;border-radius:20px;font-size:11px;font-weight:800}
+.disease-info{margin-top:14px}
+.disease-info strong{display:block;color:#526b4e;font-size:13px;margin-bottom:5px}
+.disease-info p{margin:0;color:#728071;font-size:13px;line-height:1.7}
+.disease-note{max-width:850px;background:#f0f4eb}
+.growth-container,.reminder-container{max-width:950px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:25px;text-align:left;align-items:start}
+.growth-form,.growth-history{background:white;border-radius:20px;padding:28px;box-shadow:0 8px 25px #253b2d0b}
+.growth-form label,.reminder-form label{display:block;font-weight:700;font-size:14px;margin:17px 0 9px}
+.growth-form label:first-child,.reminder-form label:first-child{margin-top:0}
+.growth-form .primary-button,.reminder-form .primary-button{margin-top:20px;width:100%}
+.growth-form textarea{resize:vertical}
+#growthMessage,#reminderMessage{font-size:13px;color:#52764b;line-height:1.6}
+.growth-history h3,.reminder-list h3{color:#355e43;margin-top:0}
+.growth-record{background:#f6f8f2;border:1px solid #e5ebdf;border-radius:14px;padding:17px;margin-bottom:14px}
+.growth-record h4{margin:0 0 8px;color:#355e43}
+.growth-record p{font-size:13px;color:#728071;line-height:1.6;margin:6px 0}
+.growth-record small{color:#9a9f98}
+.growth-delete{background:#fff;border:1px solid #ead6d2;color:#9a5147;padding:7px 12px;border-radius:20px;cursor:pointer;font-weight:600;font-family:inherit;margin-top:8px}
+.empty-growth,.empty-reminders{color:#849084;background:#f6f8f2;border-radius:14px;padding:25px;text-align:center;font-size:14px}
+.reminder-form,.reminder-list{background:#f6f8f2;border:1px solid #e5ebdf;border-radius:20px;padding:28px}
+.reminder-item{background:white;border:1px solid #e5ebdf;border-radius:14px;padding:16px;margin-bottom:13px}
+.reminder-item h4{margin:0 0 9px;color:#355e43}
+.reminder-item p{font-size:13px;color:#728071;margin:6px 0;line-height:1.5}
+.reminder-status{display:inline-block;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800;margin-top:7px}
+.status-upcoming{background:#e3edda;color:#58744f}
+.status-due{background:#fff0d9;color:#93651d}
+.status-completed{background:#e5eee9;color:#426d50}
+.reminder-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.reminder-actions button{border:0;border-radius:20px;padding:8px 12px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.complete-reminder{background:#e3edda;color:#456b42}
+.delete-reminder{background:#f7e9e6;color:#9a5147}
+.history-section{background:#eef2e7}
+.history-container{max-width:900px;margin:auto}
+.history-top{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.history-top h3{margin:0;color:#355e43}
+.clear-button{background:#fff;color:#9a5147;border:1px solid #ead6d2;border-radius:25px;padding:10px 17px;cursor:pointer;font-weight:700}
+.history-list{display:grid;gap:15px}
+.history-item{background:white;border-radius:15px;padding:20px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;box-shadow:0 5px 20px #253b2d09}
+.history-item h4{margin:0 0 7px;color:#355e43}
+.history-item p{margin:4px 0;color:#728071;font-size:13px}
+.history-date{font-size:12px;color:#99a194}
+.empty-history{background:white;border-radius:15px;padding:35px 20px;color:#849084}
+.history-count{font-size:13px;color:#788278}
+footer{text-align:center;padding:40px 15px;background:#eaf0e5}
+footer p,footer small{color:#738071}
+@media(max-width:750px){.growth-container,.reminder-container{grid-template-columns:1fr}}
+@media(max-width:650px){.navbar{justify-content:center}.nav-links{gap:13px;justify-content:center}.hero{text-align:center;padding:60px 7%;min-height:auto}.hero-visual{width:230px;height:230px;font-size:105px}.scanner-card{padding:25px 18px}.section-heading h2{font-size:30px}.growth-form,.growth-history,.reminder-form,.reminder-list{padding:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}}
+</style>
+</head>
+
+<body>
+<nav class="navbar">
+<div class="logo">🌿 FloraSense<span> AI</span></div>
+<div class="nav-links">
+<a href="#home">Home</a><a href="#scanner">Plant Scanner</a><a href="#plants">Plants</a><a href="#care">Plant Care</a><a href="#diseases">Diseases</a><a href="#growth">Growth Tracker</a><a href="#reminders">Reminders</a><a href="#history">History</a>
+</div>
+<a href="#scanner" class="nav-button">Get Started ↗</a>
+</nav>
+
+<main>
+<section class="hero" id="home">
+<div class="hero-content">
+<span class="eyebrow">✦ SMART PLANT HEALTH ASSISTANT</span>
+<h1>Give Your Plants<br>the <span>Care They Deserve.</span></h1>
+<p>Explore possible plant health problems, understand leaf symptoms and discover simple care recommendations.</p>
+<a href="#scanner" class="primary-button">Explore Plant Scanner ↗</a>
+<div class="hero-note">🌱 Smarter care. Healthier plants. Greener future.</div>
+</div>
+<div class="hero-visual" title="Touch or hover over the leaf"><span class="leaf-icon">🌿</span></div>
+</section>
+
+<section class="scanner-section" id="scanner">
+<div class="section-heading"><span class="eyebrow">✦ PLANT HEALTH CHECK</span><h2>Let's Check Your Plant</h2><p>Upload a leaf image and select the symptoms you notice.</p></div>
+<div class="scanner-card">
+<div class="upload-area">
+<div class="upload-icon">📸</div><h3>Plant Health Assessment</h3><p>Follow the steps below to check your plant.</p>
+<label for="plantType">01 — Select Your Plant</label>
+<select id="plantType" class="plant-select">
+<option value="">Choose plant type</option><option value="Tomato">🍅 Tomato</option><option value="Potato">🥔 Potato</option><option value="Bell Pepper">🫑 Bell Pepper</option>
+</select>
+<label for="symptom">02 — Select Leaf Symptoms</label>
+<select id="symptom" class="plant-select">
+<option value="">Choose leaf condition</option><option value="yellow_spots">🟡 Yellow Spots</option><option value="brown_spots">🟤 Brown Spots</option><option value="white_powder">⚪ White Powder Patches</option><option value="wilting">🥀 Wilting Leaves</option><option value="healthy">🌿 Healthy Leaf</option>
+</select>
+<label for="plantImage" class="primary-button">Choose Plant Image</label>
+<input type="file" id="plantImage" accept="image/png,image/jpeg" hidden>
+<p class="file-note">Supported formats: JPG, JPEG, PNG</p>
+<div id="preview-container" class="preview-container">
+<img id="imagePreview" alt="Selected plant leaf preview"><p id="fileName"></p>
+<button type="button" id="detectButton" class="primary-button" disabled>✦ Check Plant Health</button>
+</div>
+<p id="uploadMessage" role="status"></p>
+<div id="resultCard" class="result-card" aria-live="polite">
+<span class="result-label">PLANT HEALTH ASSESSMENT</span>
+<h3 id="diagnosis"></h3><p id="details"></p>
+<strong>Recommended Care</strong><p id="careResult"></p>
+<p><small id="plantResult"></small></p>
+<p><small>Note: This is symptom-based guidance, not an AI image diagnosis. A symptom alone cannot confirm a disease.</small></p>
+<button type="button" class="primary-button" id="downloadPDF">📄 Download Assessment Report</button>
+</div>
+</div>
+</div>
+</section>
+
+<section class="plants-section" id="plants">
+<div class="section-heading"><span class="eyebrow">✦ SUPPORTED PLANTS</span><h2>What Can We Explore?</h2><p>Start your plant health journey.</p></div>
+<div class="plant-grid">
+<div class="plant-card"><div class="plant-emoji">🍅</div><h3>Tomato</h3><p>Tomato leaf health assessment</p></div>
+<div class="plant-card"><div class="plant-emoji">🥔</div><h3>Potato</h3><p>Potato leaf health assessment</p></div>
+<div class="plant-card"><div class="plant-emoji">🫑</div><h3>Bell Pepper</h3><p>Pepper leaf health assessment</p></div>
+</div>
+</section>
+
+<section class="care-section" id="care">
+<div class="section-heading"><span class="eyebrow">✦ SMART PLANT CARE</span><h2>Your Plant Care Dashboard</h2><p>Explore simple care guidance for your favourite plant.</p></div>
+<div class="care-container">
+<div class="care-selector"><label for="carePlant">Choose a plant</label><select id="carePlant" class="plant-select"><option value="Tomato">🍅 Tomato</option><option value="Potato">🥔 Potato</option><option value="Bell Pepper">🫑 Bell Pepper</option></select></div>
+<div class="care-grid">
+<div class="care-card"><div class="care-icon">💧</div><h3>Watering Guide</h3><p id="waterInfo"></p></div>
+<div class="care-card"><div class="care-icon">☀️</div><h3>Sunlight Needs</h3><p id="sunInfo"></p></div>
+<div class="care-card"><div class="care-icon">🌡️</div><h3>Temperature</h3><p id="tempInfo"></p></div>
+<div class="care-card"><div class="care-icon">🌱</div><h3>Soil Care</h3><p id="soilInfo"></p></div>
+</div>
+<div class="care-note"><strong>🌿 Plant care tip:</strong> These are general growing guidelines. Actual watering and care needs depend on weather, soil, pot size and plant growth stage. Check soil moisture before watering.</div>
+<div class="checklist-card">
+<h3>📅 Weekly Plant Care Checklist</h3><p style="color:#849084;font-size:13px">Tick each task when you complete it. Your progress is saved in this browser.</p>
+<div class="check-progress"><div class="check-progress-bar" id="progressBar"></div></div>
+<p class="progress-text" id="progressText">0 of 5 tasks completed</p>
+<div id="careChecklist">
+<label class="check-item"><input type="checkbox" value="water"> Check soil moisture</label>
+<label class="check-item"><input type="checkbox" value="sunlight"> Check sunlight exposure</label>
+<label class="check-item"><input type="checkbox" value="leaves"> Inspect leaves for spots</label>
+<label class="check-item"><input type="checkbox" value="soil"> Check soil condition</label>
+<label class="check-item"><input type="checkbox" value="clean"> Remove dry or damaged leaves</label>
+</div>
+</div>
+</div>
+</section>
+
+<section class="disease-section" id="diseases">
+<div class="section-heading"><span class="eyebrow">✦ PLANT DISEASE KNOWLEDGE</span><h2>Disease Information Library</h2><p>Learn about common plant diseases, their symptoms and prevention.</p></div>
+<div class="disease-container">
+<div class="disease-selector"><label for="diseasePlant">Select a plant to explore diseases</label><select id="diseasePlant" class="plant-select"><option value="Tomato">🍅 Tomato</option><option value="Potato">🥔 Potato</option><option value="Bell Pepper">🫑 Bell Pepper</option></select></div>
+<div class="disease-grid" id="diseaseList"></div>
+<div class="disease-note"><strong>🌿 Important:</strong> This library provides general educational information. Similar symptoms can be caused by different diseases, pests or environmental conditions. These descriptions are not a confirmed diagnosis. For serious or spreading problems, consult a local agricultural expert.</div>
+</div>
+</section>
+
+<section class="growth-section" id="growth">
+<div class="section-heading"><span class="eyebrow">✦ TRACK YOUR PLANT JOURNEY</span><h2>Plant Growth Tracker</h2><p>Record your plant's growth and watch its progress over time.</p></div>
+<div class="growth-container">
+<div class="growth-form">
+<label for="growthPlant">Select Plant</label><select id="growthPlant" class="plant-select"><option value="Tomato">🍅 Tomato</option><option value="Potato">🥔 Potato</option><option value="Bell Pepper">🫑 Bell Pepper</option></select>
+<label for="plantHeight">Plant Height (cm)</label><input type="number" id="plantHeight" class="plant-select" min="0" step="0.1" placeholder="Example: 15">
+<label for="leafCount">Number of Leaves</label><input type="number" id="leafCount" class="plant-select" min="0" step="1" placeholder="Example: 12">
+<label for="growthNotes">Growth Notes</label><textarea id="growthNotes" class="plant-select" rows="3" placeholder="Describe your plant's growth..."></textarea>
+<button type="button" class="primary-button" id="saveGrowth">Save Growth Record</button><p id="growthMessage" role="status"></p>
+</div>
+<div class="growth-history"><h3>🌿 Growth Records</h3><div id="growthRecords"><p class="empty-growth">No growth records yet. Add your first record!</p></div></div>
+</div>
+</section>
+
+<section class="reminder-section" id="reminders">
+<div class="section-heading"><span class="eyebrow">✦ NEVER MISS PLANT CARE</span><h2>Plant Care Reminders</h2><p>Set reminders to take care of your plants regularly.</p></div>
+<div class="reminder-container">
+<div class="reminder-form">
+<label for="reminderPlant">Select Plant</label><select id="reminderPlant" class="plant-select"><option value="Tomato">🍅 Tomato</option><option value="Potato">🥔 Potato</option><option value="Bell Pepper">🫑 Bell Pepper</option></select>
+<label for="reminderTask">Reminder Type</label><select id="reminderTask" class="plant-select"><option value="💧 Watering">💧 Watering</option><option value="☀️ Sunlight Check">☀️ Sunlight Check</option><option value="🌱 Fertilizer">🌱 Fertilizer</option><option value="🍃 Leaf Inspection">🍃 Leaf Inspection</option></select>
+<label for="reminderDate">Reminder Date</label><input type="date" id="reminderDate" class="plant-select">
+<label for="reminderTime">Reminder Time</label><input type="time" id="reminderTime" class="plant-select">
+<button type="button" class="primary-button" id="addReminder">Add Reminder</button><p id="reminderMessage" role="status"></p>
+</div>
+<div class="reminder-list"><h3>🔔 Your Reminders</h3><div id="reminderItems"><p class="empty-reminders">No reminders added yet.</p></div></div>
+</div>
+<div class="reminder-note"><strong>🌿 Reminder note:</strong> Your reminders are saved in this browser. Keep FloraSense AI open to see due reminder status updates. This version does not send notifications when the website is closed.</div>
+</section>
+
+<section class="history-section" id="history">
+<div class="section-heading"><span class="eyebrow">✦ YOUR PLANT JOURNEY</span><h2>Assessment History</h2><p>Keep track of your previous plant health assessments.</p></div>
+<div class="history-container">
+<div class="history-top"><h3>🌿 Previous Assessments</h3><button class="clear-button" id="clearHistory">Clear History</button></div>
+<p class="history-count" id="historyCount">0 assessments saved</p>
+<div class="history-list" id="historyList"><div class="empty-history">🌱 No assessments yet. Check a plant to see your history here.</div></div>
+</div>
+</section>
+</main>
+
+<footer><div class="logo">🌿 FloraSense<span> AI</span></div><p>Growing a healthier tomorrow with intelligent technology.</p><small>© 2026 FloraSense AI. Built with 🌱</small></footer>
+
+<script>
+/* IMAGE PREVIEW AND ASSESSMENT */
+const plantImage=document.getElementById("plantImage");
+const plantType=document.getElementById("plantType");
+const symptom=document.getElementById("symptom");
+const preview=document.getElementById("imagePreview");
+const previewContainer=document.getElementById("preview-container");
+const fileName=document.getElementById("fileName");
+const detectButton=document.getElementById("detectButton");
+const uploadMessage=document.getElementById("uploadMessage");
+const resultCard=document.getElementById("resultCard");
+
+plantImage.addEventListener("change",function(){
+const file=this.files[0];
+uploadMessage.textContent="";
+resultCard.style.display="none";
+window.latestFloraAssessment=null;
+if(!file){previewContainer.style.display="none";checkInputs();return;}
+if(!["image/jpeg","image/png"].includes(file.type)){
+alert("Please select a JPG or PNG image.");
+this.value="";previewContainer.style.display="none";checkInputs();return;
+}
+preview.src=URL.createObjectURL(file);
+fileName.textContent=file.name;
+previewContainer.style.display="block";
+checkInputs();
+});
+
+function checkInputs(){
+detectButton.disabled=!(plantImage.files.length>0&&plantType.value!==""&&symptom.value!=="");
+}
+plantType.addEventListener("change",checkInputs);
+symptom.addEventListener("change",checkInputs);
+
+/* ASSESSMENT HISTORY */
+function saveAssessment(result){
+let history=JSON.parse(localStorage.getItem("floraHistory")||"[]");
+history.unshift({plant:result.plant,diagnosis:result.diagnosis,symptom:symptom.options[symptom.selectedIndex].text,date:new Date().toLocaleString()});
+history=history.slice(0,30);
+localStorage.setItem("floraHistory",JSON.stringify(history));
+displayHistory();
+}
+function displayHistory(){
+const history=JSON.parse(localStorage.getItem("floraHistory")||"[]");
+const historyList=document.getElementById("historyList");
+document.getElementById("historyCount").textContent=history.length+" assessments saved";
+if(history.length===0){historyList.innerHTML='<div class="empty-history">🌱 No assessments yet. Check a plant to see your history here.</div>';return;}
+historyList.innerHTML="";
+history.forEach(item=>{
+const card=document.createElement("div");card.className="history-item";
+const info=document.createElement("div");
+const heading=document.createElement("h4");heading.textContent="🌿 "+item.plant+" — "+item.diagnosis;
+const symptomText=document.createElement("p");symptomText.textContent="Selected symptom: "+item.symptom;
+const date=document.createElement("span");date.className="history-date";date.textContent=item.date;
+info.append(heading,symptomText,date);card.append(info);historyList.append(card);
+});
+}
+document.getElementById("clearHistory").addEventListener("click",function(){
+if(confirm("Are you sure you want to clear all assessment history?")){localStorage.removeItem("floraHistory");displayHistory();}
+});
+
+/* PLANT CARE DASHBOARD */
+const careData={
+"Tomato":{water:"Water when the top layer of soil begins to dry. Keep soil evenly moist and avoid waterlogging.",sun:"Needs a sunny location with around 6–8 hours of direct sunlight.",temp:"Generally grows well in warm conditions, around 18–30°C.",soil:"Use fertile, well-draining soil enriched with organic matter."},
+"Potato":{water:"Keep soil moderately moist, especially while tubers are developing. Avoid waterlogged soil.",sun:"Choose a sunny growing location with around 6–8 hours of sunlight.",temp:"Prefers cool to moderate growing conditions, roughly 15–24°C.",soil:"Loose, well-draining and slightly acidic soil is generally suitable."},
+"Bell Pepper":{water:"Water consistently when the top layer of soil starts drying. Avoid overwatering.",sun:"Needs a sunny location with around 6–8 hours of sunlight.",temp:"Grows best in warm conditions, roughly 21–29°C.",soil:"Use fertile, well-draining soil with good organic matter."}
+};
+const carePlant=document.getElementById("carePlant");
+function updateCareDashboard(){
+const selected=careData[carePlant.value];
+document.getElementById("waterInfo").textContent=selected.water;
+document.getElementById("sunInfo").textContent=selected.sun;
+document.getElementById("tempInfo").textContent=selected.temp;
+document.getElementById("soilInfo").textContent=selected.soil;
+loadChecklist();
+}
+carePlant.addEventListener("change",updateCareDashboard);
+
+/* WEEKLY CHECKLIST */
+function loadChecklist(){
+const checkboxes=document.querySelectorAll("#careChecklist input");
+const saved=JSON.parse(localStorage.getItem("floraCare_"+carePlant.value)||"[]");
+checkboxes.forEach(box=>box.checked=saved.includes(box.value));
+updateProgress();
+}
+function updateProgress(){
+const checkboxes=[...document.querySelectorAll("#careChecklist input")];
+const completed=checkboxes.filter(box=>box.checked).length;
+document.getElementById("progressText").textContent=completed+" of "+checkboxes.length+" tasks completed";
+document.getElementById("progressBar").style.width=(completed/checkboxes.length*100)+"%";
+}
+document.querySelectorAll("#careChecklist input").forEach(box=>{
+box.addEventListener("change",function(){
+const completed=[...document.querySelectorAll("#careChecklist input")].filter(item=>item.checked).map(item=>item.value);
+localStorage.setItem("floraCare_"+carePlant.value,JSON.stringify(completed));
+updateProgress();
+});
+});
+
+/* DISEASE INFORMATION LIBRARY */
+const diseaseData={
+"Tomato":[
+{name:"Early Blight",tag:"Fungal disease",symptoms:"Can include brown spots on older leaves, often with circular or target-like rings. Yellowing may appear around affected areas.",cause:"Commonly associated with the fungus Alternaria solani.",prevention:"Rotate crops, remove affected leaves, avoid wetting foliage while watering and maintain good airflow."},
+{name:"Late Blight",tag:"Oomycete disease",symptoms:"May cause water-soaked dark patches on leaves. White growth can appear on leaf undersides during humid conditions.",cause:"Caused by the oomycete Phytophthora infestans.",prevention:"Use healthy planting material, improve airflow, avoid prolonged leaf wetness and remove infected plant material."},
+{name:"Bacterial Spot",tag:"Bacterial disease",symptoms:"Small dark, water-soaked spots may appear on leaves and fruit. Yellow halos can sometimes surround the spots.",cause:"Associated with several Xanthomonas bacteria.",prevention:"Use disease-free seeds or transplants, clean tools, avoid handling wet plants and remove infected debris."}
+],
+"Potato":[
+{name:"Early Blight",tag:"Fungal disease",symptoms:"Brown spots with concentric rings may develop on older leaves. Affected leaves can turn yellow and dry.",cause:"Commonly associated with the fungus Alternaria solani.",prevention:"Rotate crops, remove infected foliage, maintain plant health and avoid overhead irrigation where possible."},
+{name:"Late Blight",tag:"Oomycete disease",symptoms:"Dark, water-soaked patches can spread quickly. White growth may develop on leaf undersides in humid conditions.",cause:"Caused by the oomycete Phytophthora infestans.",prevention:"Use healthy seed tubers, maintain good airflow, avoid prolonged leaf wetness and remove infected plants or debris."}
+],
+"Bell Pepper":[
+{name:"Bacterial Spot",tag:"Bacterial disease",symptoms:"Small dark or water-soaked spots may appear on leaves and fruits. Leaves may develop yellow areas and fall early.",cause:"Associated with several Xanthomonas bacteria.",prevention:"Use disease-free seeds and transplants, sanitize gardening tools, avoid working with wet plants and remove infected debris."}
+]
+};
+const diseasePlant=document.getElementById("diseasePlant");
+const diseaseList=document.getElementById("diseaseList");
+function updateDiseaseLibrary(){
+diseaseList.innerHTML="";
+diseaseData[diseasePlant.value].forEach(disease=>{
+const card=document.createElement("article");card.className="disease-card";
+const tag=document.createElement("span");tag.className="disease-tag";tag.textContent=disease.tag;
+const heading=document.createElement("h3");heading.textContent="🌿 "+disease.name;
+card.append(tag,heading);
+[["🔍 Visible Symptoms",disease.symptoms],["🦠 Possible Cause",disease.cause],["🛡️ Prevention",disease.prevention]].forEach(([title,value])=>{
+const info=document.createElement("div");info.className="disease-info";
+const strong=document.createElement("strong");strong.textContent=title;
+const p=document.createElement("p");p.textContent=value;
+info.append(strong,p);card.append(info);
+});
+diseaseList.append(card);
+});
+}
+diseasePlant.addEventListener("change",updateDiseaseLibrary);
+
+/* PLANT GROWTH TRACKER */
+const growthPlant=document.getElementById("growthPlant");
+const plantHeight=document.getElementById("plantHeight");
+const leafCount=document.getElementById("leafCount");
+const growthNotes=document.getElementById("growthNotes");
+const growthMessage=document.getElementById("growthMessage");
+const growthRecords=document.getElementById("growthRecords");
+function getGrowthData(){return JSON.parse(localStorage.getItem("floraGrowth")||"[]");}
+function saveGrowthRecord(){
+const height=plantHeight.value.trim(),leaves=leafCount.value.trim();
+if(height===""||leaves===""){growthMessage.textContent="Please enter plant height and number of leaves.";return;}
+if(Number(height)<0||Number(leaves)<0||!Number.isFinite(Number(height))||!Number.isInteger(Number(leaves))){growthMessage.textContent="Please enter valid positive numbers.";return;}
+const records=getGrowthData();
+records.unshift({id:Date.now(),plant:growthPlant.value,height:Number(height),leaves:Number(leaves),notes:growthNotes.value.trim()||"No additional notes",date:new Date().toLocaleString()});
+localStorage.setItem("floraGrowth",JSON.stringify(records));
+plantHeight.value="";leafCount.value="";growthNotes.value="";
+growthMessage.textContent="✓ Growth record saved successfully!";
+displayGrowthRecords();
+}
+function displayGrowthRecords(){
+const filtered=getGrowthData().filter(record=>record.plant===growthPlant.value);
+growthRecords.innerHTML="";
+if(filtered.length===0){const empty=document.createElement("p");empty.className="empty-growth";empty.textContent="No growth records for "+growthPlant.value+" yet. Add your first record!";growthRecords.append(empty);return;}
+filtered.forEach(record=>{
+const card=document.createElement("div");card.className="growth-record";
+const heading=document.createElement("h4");heading.textContent="🌱 "+record.plant;
+const h=document.createElement("p");h.textContent="📏 Height: "+record.height+" cm";
+const l=document.createElement("p");l.textContent="🍃 Number of leaves: "+record.leaves;
+const n=document.createElement("p");n.textContent="📝 Notes: "+record.notes;
+const d=document.createElement("small");d.textContent="📅 "+record.date;
+const del=document.createElement("button");del.className="growth-delete";del.type="button";del.textContent="Delete Record";
+del.addEventListener("click",()=>deleteGrowthRecord(record.id));
+card.append(heading,h,l,n,d,document.createElement("br"),del);growthRecords.append(card);
+});
+}
+function deleteGrowthRecord(id){
+if(!confirm("Delete this growth record?"))return;
+localStorage.setItem("floraGrowth",JSON.stringify(getGrowthData().filter(record=>record.id!==id)));
+displayGrowthRecords();growthMessage.textContent="Growth record deleted.";
+}
+document.getElementById("saveGrowth").addEventListener("click",saveGrowthRecord);
+growthPlant.addEventListener("change",()=>{growthMessage.textContent="";displayGrowthRecords();});
+
+/* PLANT CARE REMINDERS */
+const reminderPlant=document.getElementById("reminderPlant");
+const reminderTask=document.getElementById("reminderTask");
+const reminderDate=document.getElementById("reminderDate");
+const reminderTime=document.getElementById("reminderTime");
+const reminderMessage=document.getElementById("reminderMessage");
+const reminderItems=document.getElementById("reminderItems");
+function getReminders(){return JSON.parse(localStorage.getItem("floraReminders")||"[]");}
+function saveReminders(reminders){localStorage.setItem("floraReminders",JSON.stringify(reminders));}
+function addReminder(){
+const date=reminderDate.value,time=reminderTime.value;
+if(!date||!time){reminderMessage.textContent="Please select both a date and time.";return;}
+const dt=new Date(date+"T"+time);
+if(Number.isNaN(dt.getTime())){reminderMessage.textContent="Please choose a valid date and time.";return;}
+if(dt.getTime()<Date.now()){reminderMessage.textContent="Please choose a future date and time.";return;}
+const reminders=getReminders();
+reminders.push({id:Date.now(),plant:reminderPlant.value,task:reminderTask.value,date,time,completed:false});
+saveReminders(reminders);reminderDate.value="";reminderTime.value="";
+reminderMessage.textContent="✓ Reminder added successfully!";displayReminders();
+}
+function displayReminders(){
+const reminders=getReminders();reminderItems.innerHTML="";
+if(!reminders.length){const empty=document.createElement("p");empty.className="empty-reminders";empty.textContent="No reminders added yet. Create your first reminder!";reminderItems.append(empty);return;}
+reminders.sort((a,b)=>(a.date+"T"+a.time).localeCompare(b.date+"T"+b.time));
+reminders.forEach(reminder=>{
+const card=document.createElement("div");card.className="reminder-item";
+const heading=document.createElement("h4");heading.textContent=reminder.task+" — "+reminder.plant;
+const date=document.createElement("p");date.textContent="📅 Date: "+reminder.date;
+const time=document.createElement("p");time.textContent="🕒 Time: "+reminder.time;
+const status=document.createElement("span");status.className="reminder-status";
+const when=new Date(reminder.date+"T"+reminder.time).getTime();
+if(reminder.completed){status.textContent="✓ Completed";status.classList.add("status-completed");}
+else if(when<=Date.now()){status.textContent="🔔 Due now / overdue";status.classList.add("status-due");}
+else{status.textContent="Upcoming";status.classList.add("status-upcoming");}
+const actions=document.createElement("div");actions.className="reminder-actions";
+if(!reminder.completed){const done=document.createElement("button");done.type="button";done.className="complete-reminder";done.textContent="Mark Completed";done.addEventListener("click",()=>completeReminder(reminder.id));actions.append(done);}
+const del=document.createElement("button");del.type="button";del.className="delete-reminder";del.textContent="Delete";del.addEventListener("click",()=>deleteReminder(reminder.id));
+actions.append(del);card.append(heading,date,time,status,actions);reminderItems.append(card);
+});
+}
+function completeReminder(id){
+const reminders=getReminders(),item=reminders.find(r=>r.id===id);
+if(item)item.completed=true;
+saveReminders(reminders);displayReminders();reminderMessage.textContent="✓ Reminder marked as completed.";
+}
+function deleteReminder(id){
+if(!confirm("Delete this reminder?"))return;
+saveReminders(getReminders().filter(r=>r.id!==id));displayReminders();reminderMessage.textContent="Reminder deleted.";
+}
+document.getElementById("addReminder").addEventListener("click",addReminder);
+function setMinimumReminderDate(){
+const today=new Date();
+reminderDate.min=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+}
+setMinimumReminderDate();
+setInterval(displayReminders,30000);
+
+/* PDF ASSESSMENT REPORT */
+window.latestFloraAssessment=null;
+
+document.getElementById("downloadPDF").addEventListener("click",function(){
+const data=window.latestFloraAssessment;
+if(!data){alert("Please complete a plant assessment first.");return;}
+if(!window.jspdf){alert("PDF library could not load. Please check your internet connection.");return;}
+
+const {jsPDF}=window.jspdf;
+const pdf=new jsPDF();
+
+pdf.setFont("helvetica","bold");
+pdf.setFontSize(22);
+pdf.setTextColor(53,94,67);
+pdf.text("FloraSense AI",20,22);
+
+pdf.setFont("helvetica","normal");
+pdf.setFontSize(14);
+pdf.setTextColor(80,80,80);
+pdf.text("Plant Health Assessment Report",20,34);
+
+pdf.setDrawColor(120,150,108);
+pdf.line(20,40,190,40);
+
+let y=55;
+
+function addField(label,value){
+pdf.setFont("helvetica","bold");
+pdf.setFontSize(12);
+pdf.setTextColor(53,94,67);
+pdf.text(label,20,y);
+y+=8;
+
+pdf.setFont("helvetica","normal");
+pdf.setTextColor(55,65,58);
+
+const lines=pdf.splitTextToSize(String(value||"Not available"),165);
+
+if(y+lines.length*7>275){
+pdf.addPage();
+y=20;
+}
+
+pdf.text(lines,20,y);
+y+=lines.length*7+9;
+}
+
+addField("Assessment Date:",data.date);
+addField("Plant:",data.plant);
+addField("Selected Symptom:",data.symptom);
+addField("Possible Condition:",data.diagnosis);
+addField("Details:",data.details);
+addField("Recommended Care:",data.care);
+
+y+=5;
+
+if(y>270){
+pdf.addPage();
+y=20;
+}
+
+pdf.setFontSize(9);
+pdf.setTextColor(120,100,70);
+
+const note="Note: This report provides symptom-based guidance. It is not a confirmed diagnosis or an AI image analysis.";
+pdf.text(pdf.splitTextToSize(note,165),20,y);
+
+pdf.save("FloraSense_Plant_Assessment.pdf");
+});
+
+/* PLANT HEALTH ASSESSMENT */
+detectButton.addEventListener("click",async function(){
+
+const file=plantImage.files[0];
+
+if(!file||!plantType.value||!symptom.value){
+uploadMessage.textContent="Please complete all selections.";
+return;
+}
+
+const formData=new FormData();
+formData.append("plantImage",file);
+formData.append("plantType",plantType.value);
+formData.append("symptom",symptom.value);
+
+detectButton.disabled=true;
+detectButton.textContent="Checking...";
+uploadMessage.textContent="";
+resultCard.style.display="none";
+
+try{
+
+const response=await fetch("/upload",{method:"POST",body:formData});
+const result=await response.json();
+
+if(!response.ok)throw new Error(result.message||"Assessment failed.");
+
+document.getElementById("diagnosis").textContent=result.diagnosis;
+document.getElementById("details").textContent=result.details;
+document.getElementById("careResult").textContent=result.care;
+document.getElementById("plantResult").textContent="Selected plant: "+result.plant;
+
+/* CLEAN SYMPTOM TEXT FOR PDF */
+const symptomNames={
+yellow_spots:"Yellow Spots",
+brown_spots:"Brown Spots",
+white_powder:"White Powder Patches",
+wilting:"Wilting Leaves",
+healthy:"Healthy Leaf"
+};
+
+window.latestFloraAssessment={
+plant:result.plant,
+diagnosis:result.diagnosis,
+details:result.details,
+care:result.care,
+symptom:symptomNames[symptom.value]||"Not specified",
+date:new Date().toLocaleString()
+};
+
+resultCard.style.display="block";
+uploadMessage.textContent="✓ Assessment completed successfully!";
+
+saveAssessment(result);
+
+resultCard.scrollIntoView({behavior:"smooth",block:"center"});
+
+}catch(error){
+uploadMessage.textContent="Error: "+error.message;
+}
+
+detectButton.disabled=false;
+detectButton.textContent="✦ Check Plant Health";
+
+});
+
+/* INITIAL DISPLAY */
+updateCareDashboard();
+updateDiseaseLibrary();
+displayGrowthRecords();
+displayHistory();
+displayReminders();
+
+</script>
+</body>
+</html>
